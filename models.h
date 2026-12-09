@@ -23,4 +23,15 @@ public:
     const std::string& getTrname() const{ return trname; }
 };
 
+class Node{
+private:
+    std::string hashedpassword;
+public:
+    void setHashedPassword(const std::string& password) { hashedpassword = password; }
+    std::string getHashedPassword() const { return hashedpassword; }
+    void hash(std::string& password);
+    bool search(const std::string& password);
+};
+
+
 bool authorization(User &user);
