@@ -30,7 +30,6 @@ public:
     void setHashedPassword(const std::string& password) { hashedpassword = password; }
     std::string getHashedPassword() const { return hashedpassword; }
     void hash(std::string& password);
-    bool search(const std::string& password);
 };
 
 
