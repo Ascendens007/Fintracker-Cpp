@@ -1,6 +1,6 @@
 # Fintracker-C-
 
-A modular console-based personal finance tracker written in C++. The application supports multi-user authentication with password hashing, expense and income logging, and category-based financial statistics stored in local text files.
+A modular console-based personal finance tracker written in C++. The application supports multi-user authentication with custom password hashing, expense and income logging, and category-based financial statistics stored in local text files.
 
 ## Features
 
@@ -14,28 +14,40 @@ A modular console-based personal finance tracker written in C++. The application
 
 ```text
 Fintracker-C-/
-├── main.cpp         # Entry point and main navigation menu
-├── models.h         # Data models (User class, Transaction struct, hash node definitions)
-├── auth.cpp         # User registration, login flow, and credential storage
-├── hash_func.cpp    # Donald Knuth multiplicative hash function implementation
-└── track.cpp        # Expense/income tracking, file I/O, and statistics
+├── include/
+│   ├── models.h         # Data models (User class, Transaction struct, hash node definitions)
+│   └── track.h
+├── src/
+│   ├── main.cpp         # Entry point and main navigation menu
+│   ├── auth.cpp         # User registration, login flow, and credential storage
+│   ├── hash_func.cpp    # Donald Knuth multiplicative hash function implementation
+│   └── track.cpp        # Expense/income tracking, file I/O, and statistics
+├── CMakeLists.txt       # CMake build configuration
+├── .gitignore           # Ignored build artifacts and local user data files
+└── README.md            # Project documentation
 ```
 
 ## Architecture & Security Note
 
+- **Modular Separation:** Header declarations (`include/`) and implementation files (`src/`) are separated following standard C++ project layout conventions.
 - **Encapsulation:** User credentials and file paths are encapsulated inside the `User` class with controlled access via getters and setters.
-- **Hashing Implementation:** Password hashing and collision resolution are built from scratch in `hash_func.cpp` to practice data structures and algorithms without external dependencies. *(Note: For production systems, standard cryptographic hashing algorithms such as Argon2 or bcrypt with per-user salts should be used instead).*
+- **Hashing Implementation:** Password hashing and collision resolution are built from scratch in `src/hash_func.cpp` to practice data structures and algorithms without external dependencies. *(Note: For production systems, standard cryptographic hashing algorithms such as Argon2 or bcrypt with per-user salts should be used instead).*
 
 ## Build and Run
 
-Compile all source files together using `g++`:
+Configure and build the project using CMake:
 
 ```bash
-g++ main.cpp auth.cpp track.cpp hash_func.cpp -o tracker
+cmake -B build
+cmake --build build
 ```
 
 Run the compiled executable:
 
 ```bash
-./tracker
+# Linux / macOS
+./build/FinanceTracker
+
+# Windows
+.\build\FinanceTracker.exe
 ```
