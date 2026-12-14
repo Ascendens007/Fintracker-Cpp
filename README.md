@@ -1,6 +1,6 @@
 # Fintracker-C-
 
-A modular console-based personal finance tracker written in C++. The application supports multi-user authentication with custom password hashing, expense and income logging, and category-based financial statistics stored in local text files.
+A modular console-based personal finance tracker written in C++. The application supports multi-user authentication with custom password hashing, expense and income logging, category-based financial statistics, and CSV export for Excel.
 
 ## Features
 
@@ -8,6 +8,7 @@ A modular console-based personal finance tracker written in C++. The application
 - **Custom Password Hashing:** Passwords are hashed before being written to disk using a custom hash table implementation (Donald Knuth's multiplicative method with separate chaining via linked lists).
 - **Transaction Management:** Log expenses and income entries with category, description, amount, and date.
 - **Financial Statistics:** View transaction history and calculate spending/income summaries per user.
+- **Excel Export (CSV):** Export user transaction history into an Excel-compatible `.csv` spreadsheet (`<username>_transactions.csv`) with UTF-8 BOM and semicolon delimiter formatting.
 - **Isolated User Storage:** Automatically generates separate transaction files (`<username>_transactions.txt`) for each registered account.
 
 ## Project Structure
@@ -16,12 +17,12 @@ A modular console-based personal finance tracker written in C++. The application
 Fintracker-C-/
 ├── include/
 │   ├── models.h         # Data models (User class, Transaction struct, hash node definitions)
-│   └── track.h
+│   └── track.h          # Tracking, statistics, and CSV export declarations
 ├── src/
 │   ├── main.cpp         # Entry point and main navigation menu
 │   ├── auth.cpp         # User registration, login flow, and credential storage
 │   ├── hash_func.cpp    # Donald Knuth multiplicative hash function implementation
-│   └── track.cpp        # Expense/income tracking, file I/O, and statistics
+│   └── track.cpp        # Expense/income tracking, file I/O, statistics, and CSV export
 ├── CMakeLists.txt       # CMake build configuration
 ├── .gitignore           # Ignored build artifacts and local user data files
 └── README.md            # Project documentation
