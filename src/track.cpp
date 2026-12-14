@@ -10,7 +10,7 @@ void menu(User &user){
         Transaction t;
         user.setTrname(user.getUsername() + "_transactions.txt");
 
-        std::cout << "Menu:\n1.add transaction\n2.add income\n3.view transactions\n4.statistics\n5. exit" << std::endl;
+        std::cout << "Menu:\n1.add transaction\n2.add income\n3.view transactions\n4.statistics\n5. import to Excel\n6. exit" << std::endl;
 
         std::cin >> user.choice;
 
@@ -36,7 +36,11 @@ void menu(User &user){
                     break;
 
             // Exit
-            case 5: std::cout << "exit" << std::endl;
+            case 5: if(!import_to_excel(user))
+                        std::cout << "Failed to import to Excel" << std::endl;
+                    break;
+
+            case 6: std::cout << "Exiting..." << std::endl;
                     return;
 
             default: std::cout << "invalid choice" << std::endl;
@@ -195,3 +199,34 @@ bool add_transaction(Transaction &t, User &user){
 
     return true;
  }
+
+ bool import_to_excel(User &user) {
+    std::ifstream f7;
+    f7.open(user.getTrname(), std::ios::in);
+
+    if (f7.fail()) {
+        return false;
+    }
+
+    std::ofstream excelFile;
+    excelFile.open(user.getUsername() + "_transactions.csv", std::ios::out);
+
+    if (excelFile.fail()) {
+        return false;
+    }
+
+    // Write CSV header
+    excelFile << "Category;Name;Amount;Date\n";
+
+    Transaction t;
+    while (f7 >> t.category >> t.name >> t.amount >> t.date) {
+        excelFile << t.category << ";" << t.name << ";" << t.amount << ";" << t.date << "\n";
+    }
+
+    f7.close();
+    excelFile.close();
+
+    std::cout << "Transactions exported to " << user.getUsername() + "_transactions.csv" << std::endl;
+
+    return true;
+}
