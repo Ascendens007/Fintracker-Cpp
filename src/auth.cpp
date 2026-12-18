@@ -37,18 +37,18 @@ bool authorization(User &user){
         
         std::cout << "Enter your password: " << std::endl;
         std::cin >> newuser[1];
-        Node passwordNode;
-        passwordNode.hash(newuser[1]);
-        user.setPassword(newuser[1]);
 
         std::cout << "confirm your password: " << std::endl;
         std::cin >> newuser[2];
-        passwordNode.hash(newuser[2]);
 
-        if(user.getPassword() != newuser[2]){
+        if(newuser[1] != newuser[2]){
             std::cout << "Passwords do not match" << std::endl;
             return false;
         }
+
+        Node passwordNode;
+        passwordNode.hash(newuser[1]);
+        user.setPassword(newuser[1]);
 
         std::ofstream f1;
         f1.open("usernames.txt", std::ios::app);
