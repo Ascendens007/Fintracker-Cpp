@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <vector>
 #include "models.h"
 
 bool authorization(User &user){
@@ -13,7 +14,7 @@ bool authorization(User &user){
 
     // Sign up
     if(user.choice == 2){
-        std::string* newuser = new std::string[2];
+        std::vector<std::string> newuser(3);
 
         std::cout << "Enter your username: " << std::endl;
         std::cin >> newuser[0];
@@ -25,12 +26,9 @@ bool authorization(User &user){
             while(!f.eof()){
                 std::string temp;
                 std::getline(f, temp);
+
                 if(temp == user.getUsername()){
                     std::cout << "That username exist" << std::endl;
-
-                    delete[] newuser;
-                    newuser = nullptr;
-
                     return false;
                 }
             }
@@ -39,32 +37,18 @@ bool authorization(User &user){
         
         std::cout << "Enter your password: " << std::endl;
         std::cin >> newuser[1];
-
         Node passwordNode;
         passwordNode.hash(newuser[1]);
-
         user.setPassword(newuser[1]);
-        
-        delete[] newuser;
-        newuser = nullptr;
 
         std::cout << "confirm your password: " << std::endl;
-        std::string* password2 = new std::string;
+        std::cin >> newuser[2];
+        passwordNode.hash(newuser[2]);
 
-        std::cin >> *password2;
-        passwordNode.hash(*password2);
-
-        if(user.getPassword() != *password2){
+        if(user.getPassword() != newuser[2]){
             std::cout << "Passwords do not match" << std::endl;
-            
-            delete password2;
-            password2 = nullptr;
-
             return false;
         }
-
-        delete password2;
-        password2 = nullptr;
 
         std::ofstream f1;
         f1.open("usernames.txt", std::ios::app);
@@ -83,19 +67,16 @@ bool authorization(User &user){
         }
 
         user.setPassword(user.getUsername() + ' ' + user.getPassword());
-
         f2 << user.getPassword() << std::endl;
-
         f2.close();
 
         user.choice = 1;
-
         std::cout << "You are signed up!" << std::endl;
     }
 
     // Log in
     if(user.choice == 1){
-        std::string* userpass = new std::string[2];
+        std::vector<std::string> userpass(2);
         std::cout << "Hello, enter your credits:" << std::endl;
 
         std::cout << "Your username: ";
@@ -106,8 +87,6 @@ bool authorization(User &user){
         f.open("usernames.txt");
 
         if(f.fail()){
-            delete[] userpass;
-            userpass = nullptr;
             return false;
         }
 
@@ -125,10 +104,6 @@ bool authorization(User &user){
 
         if(flag == 0){
             std::cout << "That username doesn't exist" << std::endl;
-            
-            delete[] userpass;
-            userpass = nullptr;
-            
             return false;
         }
 
@@ -141,10 +116,6 @@ bool authorization(User &user){
 
             user.setPassword(userpass[1]);
         }
-        
-        delete[] userpass;
-        userpass = nullptr;
-
         user.setPassword(user.getUsername() + ' ' + user.getPassword());
 
         std::ifstream f2;

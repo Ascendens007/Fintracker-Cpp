@@ -10,7 +10,8 @@ void menu(User &user){
         Transaction t;
         user.setTrname(user.getUsername() + "_transactions.txt");
 
-        std::cout << "Menu:\n1.add transaction\n2.add income\n3.view transactions\n4.statistics\n5. import to Excel\n6. exit" << std::endl;
+        std::cout << "=====Menu=====" << std::endl;
+        std::cout << "1.Add transaction\n2.Add income\n3.View transactions\n4.Statistics\n5.Import to Excel\n6.Exit" << std::endl;
 
         std::cin >> user.choice;
 
