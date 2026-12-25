@@ -1,147 +1,168 @@
-#include <fstream>
-#include <iostream>
-#include <string>
-#include <vector>
 #include "models.h"
+#include <cctype>
+#include <fstream>
+#include <string>
 
-bool authorization(User &user){
+namespace {
 
-    do{
-    std::cout << "1. log in\n2. sign up" << std::endl;
-    std::cin >> user.choice;
-
-    } while(user.choice < 1 || user.choice > 2);
-
-    // Sign up
-    if(user.choice == 2){
-        std::vector<std::string> newuser(3);
-
-        std::cout << "Enter your username: " << std::endl;
-        std::cin >> newuser[0];
-        user.setUsername(newuser[0]);
-        std::ifstream f;
-        f.open("usernames.txt", std::ios::in);
-
-        if(f.is_open()){
-            while(!f.eof()){
-                std::string temp;
-                std::getline(f, temp);
-
-                if(temp == user.getUsername()){
-                    std::cout << "That username exist" << std::endl;
-                    return false;
-                }
-            }
-            f.close();
-        }
-        
-        std::cout << "Enter your password: " << std::endl;
-        std::cin >> newuser[1];
-
-        std::cout << "confirm your password: " << std::endl;
-        std::cin >> newuser[2];
-
-        if(newuser[1] != newuser[2]){
-            std::cout << "Passwords do not match" << std::endl;
-            return false;
-        }
-
-        Node passwordNode;
-        passwordNode.hash(newuser[1]);
-        user.setPassword(newuser[1]);
-
-        std::ofstream f1;
-        f1.open("usernames.txt", std::ios::app);
-
-        if(f1.fail()){
-            return false;
-        }
-        f1 << user.getUsername() << std::endl;
-        f1.close();
-
-        std::ofstream f2;
-        f2.open("passwords.txt", std::ios::app);
-
-        if(f2.fail()){
-            return false;
-        }
-
-        user.setPassword(user.getUsername() + ' ' + user.getPassword());
-        f2 << user.getPassword() << std::endl;
-        f2.close();
-
-        user.choice = 1;
-        std::cout << "You are signed up!" << std::endl;
+std::string trimCopy(const std::string& input) {
+    std::size_t start = 0;
+    while (start < input.size() && std::isspace(static_cast<unsigned char>(input[start]))) {
+        ++start;
     }
+    std::size_t end = input.size();
+    while (end > start && std::isspace(static_cast<unsigned char>(input[end - 1]))) {
+        --end;
+    }
+    return input.substr(start, end - start);
+}
 
-    // Log in
-    if(user.choice == 1){
-        std::vector<std::string> userpass(2);
-        std::cout << "Hello, enter your credits:" << std::endl;
-
-        std::cout << "Your username: ";
-        std::cin >> userpass[0];
-        user.setUsername(userpass[0]);
-
-        std::ifstream f;
-        f.open("usernames.txt");
-
-        if(f.fail()){
-            return false;
+bool containsWhitespace(const std::string& input) {
+    for (char ch : input) {
+        if (std::isspace(static_cast<unsigned char>(ch))) {
+            return true;
         }
-
-        int flag = 0;
-
-        while(!f.eof()){
-            std::string temp;
-            std::getline(f, temp);
-            if(user.getUsername() == temp){
-                flag = 1;
-            }
-        }
-
-        f.close();
-
-        if(flag == 0){
-            std::cout << "That username doesn't exist" << std::endl;
-            return false;
-        }
-
-        else{
-            std::cout << "Your password: " << std::endl;
-            std::cin >> userpass[1];
-
-            Node passwordNode2;
-            passwordNode2.hash(userpass[1]);
-
-            user.setPassword(userpass[1]);
-        }
-        user.setPassword(user.getUsername() + ' ' + user.getPassword());
-
-        std::ifstream f2;
-        f2.open("passwords.txt");
-        int flag2 = 0;
-
-        while(!f2.eof()){
-            std::string temp;
-            std::getline(f2, temp);
-            if(user.getPassword() == temp){
-                flag2 = 1;
-            }
-        }
-        
-        f2.close();
-        if(flag2 == 0){
-            std::cout << "That password is incorrect" << std::endl;
-            return false;
-        }
-
-        else{
-            std::cout << "You are logged in!" << std::endl;
-            std::cout << "Welcome, " << user.getUsername() << std::endl;
-        }
-
-        return true;
     }
     return false;
- }
+}
+
+void stripCarriageReturn(std::string& line) {
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
+}
+
+bool usernameExists(const std::string& username, bool& fileExists) {
+    std::ifstream file("usernames.txt");
+    if (!file.is_open()) {
+        fileExists = false;
+        return false;
+    }
+    fileExists = true;
+
+    std::string line;
+    while (std::getline(file, line)) {
+        stripCarriageReturn(line);
+        if (line == username) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}
+
+bool registerUser(
+    const std::string& username,
+    const std::string& password,
+    const std::string& confirmPassword,
+    User& user,
+    std::string& errorMessage
+) {
+    std::string cleanUsername = trimCopy(username);
+    if (cleanUsername.empty()) {
+        errorMessage = "Username cannot be empty.";
+        return false;
+    }
+    if (containsWhitespace(cleanUsername)) {
+        errorMessage = "Username cannot contain spaces.";
+        return false;
+    }
+    if (password.empty()) {
+        errorMessage = "Password cannot be empty.";
+        return false;
+    }
+    if (password != confirmPassword) {
+        errorMessage = "Passwords do not match.";
+        return false;
+    }
+
+    bool fileExists = false;
+    if (usernameExists(cleanUsername, fileExists)) {
+        errorMessage = "That username already exists.";
+        return false;
+    }
+
+    std::string hashed = password;
+    Node passwordNode;
+    passwordNode.hash(hashed);
+
+    std::ofstream usernamesFile("usernames.txt", std::ios::app);
+    if (!usernamesFile.is_open()) {
+        errorMessage = "Failed to open usernames.txt for writing.";
+        return false;
+    }
+    usernamesFile << cleanUsername << '\n';
+    usernamesFile.close();
+
+    std::string storedEntry = cleanUsername + ' ' + hashed;
+    std::ofstream passwordsFile("passwords.txt", std::ios::app);
+    if (!passwordsFile.is_open()) {
+        errorMessage = "Failed to open passwords.txt for writing.";
+        return false;
+    }
+    passwordsFile << storedEntry << '\n';
+    passwordsFile.close();
+
+    user.setUsername(cleanUsername);
+    user.setPassword(storedEntry);
+    user.setTrname(cleanUsername + "_transactions.txt");
+    errorMessage.clear();
+    return true;
+}
+
+bool loginUser(
+    const std::string& username,
+    const std::string& password,
+    User& user,
+    std::string& errorMessage
+) {
+    std::string cleanUsername = trimCopy(username);
+    if (cleanUsername.empty() || password.empty()) {
+        errorMessage = "Please enter both username and password.";
+        return false;
+    }
+
+    bool fileExists = false;
+    bool exists = usernameExists(cleanUsername, fileExists);
+    if (!fileExists) {
+        errorMessage = "No accounts exist yet. Please sign up first.";
+        return false;
+    }
+    if (!exists) {
+        errorMessage = "That username does not exist.";
+        return false;
+    }
+
+    std::string hashed = password;
+    Node passwordNode;
+    passwordNode.hash(hashed);
+    std::string expectedEntry = cleanUsername + ' ' + hashed;
+
+    std::ifstream passwordsFile("passwords.txt");
+    if (!passwordsFile.is_open()) {
+        errorMessage = "Failed to open passwords.txt.";
+        return false;
+    }
+
+    bool matched = false;
+    std::string line;
+    while (std::getline(passwordsFile, line)) {
+        stripCarriageReturn(line);
+        if (line == expectedEntry) {
+            matched = true;
+            break;
+        }
+    }
+
+    if (!matched) {
+        errorMessage = "That password is incorrect.";
+        return false;
+    }
+
+    user.setUsername(cleanUsername);
+    user.setPassword(expectedEntry);
+    user.setTrname(cleanUsername + "_transactions.txt");
+    errorMessage.clear();
+    return true;
+}
